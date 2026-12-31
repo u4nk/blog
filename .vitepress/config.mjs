@@ -5,7 +5,7 @@ export default defineConfig({
   title: "u4nk's blog",
   description: "u4nk's blog",
   head: [
-    ['link', { rel: 'icon', href: 'https://hub.u4nk.top/sd/h' }],
+    ['link', { rel: 'icon', href: 'https://res.u4nk.top/h.png' }],
     [
       'script',
       {},
@@ -39,7 +39,7 @@ export default defineConfig({
   ],
   themeConfig: {
     siteTitle: "u4nk's blog",
-    logo: 'https://hub.u4nk.top/sd/h',
+    logo: 'https://res.u4nk.top/h.png',
     nav: [
       { text: '目录', link: '/' },
       { text: '站点地图', link: 'https://www.u4nk.top' },
