@@ -1,0 +1,28 @@
+backend:
+  name: github
+  repo: u4nk/blog
+  branch: main
+  base_url: https://blog.u4nk.top
+  auth_endpoint: api/auth
+
+media_library:
+  name: r2
+
+media_folder: "public/uploads"
+public_folder: "https://res.u4nk.top"
+
+locale: "zh_Hans"
+
+collections:
+  - name: "posts"
+    label: "文章"
+    folder: "posts"
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: "标题", name: "title", widget: "string" }
+      - { label: "时间", name: "date", widget: "datetime" }
+      - { label: "分类", name: "category", widget: "string", default: "默认" }
+      - { label: "封面图", name: "cover", widget: "image", required: false }
+      - { label: "开启评论", name: "comment", widget: "boolean", default: true }
+      - { label: "正文", name: "body", widget: "markdown" }
