@@ -42,7 +42,7 @@ export default defineConfig({
     logo: 'https://hub.u4nk.top/sd/h',
     nav: [
       { text: '目录', link: '/' },
-      { text: '站点地图', link: 'https://u4nk.top' },
+      { text: '站点地图', link: 'https://www.u4nk.top' },
       { text: '后台', link: '/admin/' }
     ],
     socialLinks: [
