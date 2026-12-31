@@ -4,6 +4,9 @@ export default defineConfig({
   lang: 'zh-CN',
   title: "u4nk's blog",
   description: "u4nk's blog",
+  sitemap: {
+  hostname: 'https://blog.u4nk.top'
+},
   head: [
     ['link', { rel: 'icon', href: 'https://res.u4nk.top/h.png' }],
     [
