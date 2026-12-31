@@ -43,7 +43,7 @@ export default defineConfig({
     nav: [
       { text: '目录', link: '/' },
       { text: '站点地图', link: 'https://www.u4nk.top' },
-      { text: '后台', link: '/admin/' }
+      { text: '后台', link: '/admin/', target: '_self' }
     ],
     socialLinks: [
       { icon: 'github', link: 'https://github.com/u4nk' }
