@@ -51,7 +51,7 @@ export default defineConfig({
     search: { provider: 'local' },
     footer: {
       message: '代码采用 <a href="https://opensource.org/licenses/MIT" target="_blank">MIT 协议</a> · 文章、媒体及分享文件采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank">CC BY-NC-SA 4.0</a>',
-      copyright: '© 2026 u4nk · 个人名称、头像等个人信息保留所有权利'
+      copyright: '© <span id="copyrightYear">2026</span> u4nk · 个人名称、头像等个人信息保留所有权利'
     }
   }
 })
