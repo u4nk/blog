@@ -28,7 +28,7 @@ onMounted(() => {
           <!-- 把下面的链接替换为你在 R2 图床上的实际图片地址 -->
           <img
             class="custom-404-image"
-            src="https://res.u4nk.top/404.png"
+            src="https://res.u4nk.top/404.svg"
             alt="404 页面未找到"
           />
         </div>
