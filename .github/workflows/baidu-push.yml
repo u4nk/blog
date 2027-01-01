@@ -3,7 +3,7 @@ name: Baidu API Push
 on:
   push:
     branches:
-      - main # 【上线前确认 1】若生产分支为 master，请改为 master
+      - main # 若你的默认分支是 master，请改成 master
     paths-ignore:
       - '.github/baidu-pushed-urls.txt'
   # 每天 UTC 16:05（北京时间 00:05，百度额度刚重置后）自动触发续推
@@ -24,7 +24,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -rf ./* .[!.]* 2>/dev/null || true
+          git clone --depth=1 --branch "${{ github.ref_name }}" "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" .
 
       - name: Wait for Cloudflare Pages deploy
         if: github.event_name == 'push'
@@ -32,8 +36,8 @@ jobs:
 
       - name: Scan sitemap, compare and push one by one
         env:
-          SITE_URL: https://www.u4nk.com # 【上线前确认 2】必须与百度后台验证的域名完全一致（末尾不加斜杠）
-          SITEMAP_URL: https://blog.u4nk.top/sitemap.xml # 【上线前确认 3】你的 sitemap 地址
+          SITE_URL: https://blog.u4nk.top
+          SITEMAP_URL: https://blog.u4nk.top/sitemap.xml
           BAIDU_TOKEN: ${{ secrets.BAIDU_TOKEN }}
           HISTORY_FILE: .github/baidu-pushed-urls.txt
           MAX_PUSH_PER_RUN: 25 # 单次最多推 25 条，超出的等下次自动续推
@@ -114,7 +118,7 @@ jobs:
             PUSH_RES=$(curl -sS --retry 1 --max-time 10 -H 'Content-Type:text/plain' --data-binary "$URL" "$API_URL" || true)
             echo "返回: $PUSH_RES"
 
-            # 无响应或返回非 JSON 对象（如 502/503 HTML、数组或纯字符串）均计入连续失败
+            # 无响应或返回非 JSON 对象均计入连续失败
             if [ -z "$PUSH_RES" ] || ! echo "$PUSH_RES" | jq -e 'type == "object"' >/dev/null 2>&1; then
               CONSECUTIVE_ERRORS=$((CONSECUTIVE_ERRORS + 1))
               echo "接口无响应或返回非 JSON 对象（连续失败 $CONSECUTIVE_ERRORS/$MAX_CONSECUTIVE_ERRORS）"
@@ -159,12 +163,14 @@ jobs:
 
       - name: Commit pushed URLs history
         if: env.UPDATED == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add .github/baidu-pushed-urls.txt
           if ! git diff --staged --quiet; then
             git commit -m "chore: update baidu pushed urls [skip ci]"
-            git pull --rebase origin "${{ github.ref_name }}"
-            git push origin HEAD:"${{ github.ref_name }}"
+            git pull --rebase "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "${{ github.ref_name }}"
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" HEAD:"${{ github.ref_name }}"
           fi
