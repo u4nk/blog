@@ -10,6 +10,17 @@ const { frontmatter } = useData()
 onMounted(() => {
   const el = document.getElementById('copyrightYear')
   if (el) el.textContent = new Date().getFullYear()
+
+  // 兜底：如果翻译容器还没渲染出内容，且脚本已加载完成，则主动初始化
+  const translateEl = document.getElementById('google_translate_element')
+  if (
+    translateEl &&
+    !translateEl.hasChildNodes() &&
+    typeof window.googleTranslateElementInit === 'function' &&
+    window.google?.translate?.TranslateElement
+  ) {
+    window.googleTranslateElementInit()
+  }
 })
 </script>
 
