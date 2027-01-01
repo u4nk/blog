@@ -28,14 +28,14 @@ onMounted(() => {
           <!-- 把下面的链接替换为你在 R2 图床上的实际图片地址 -->
           <img
             class="custom-404-image"
-            src="https://res.u4nk.top/404.svg"
+            src="https://res.u4nk.top/404.png"
             alt="404 页面未找到"
           />
         </div>
 
         <div class="custom-404-actions">
-          <a class="custom-404-btn primary" href="/">返回首页</a>
           <a class="custom-404-btn" href="https://www.u4nk.top">前往全站地图</a>
+          <a class="custom-404-btn primary" href="/">返回首页</a>
         </div>
       </div>
     </template>
