@@ -1,0 +1,170 @@
+name: Baidu API Push
+
+on:
+  push:
+    branches:
+      - main # 【上线前确认 1】若生产分支为 master，请改为 master
+    paths-ignore:
+      - '.github/baidu-pushed-urls.txt'
+  # 每天 UTC 16:05（北京时间 00:05，百度额度刚重置后）自动触发续推
+  schedule:
+    - cron: '5 16 * * *'
+  workflow_dispatch: # 允许手动触发测试
+
+permissions:
+  contents: write
+
+concurrency:
+  group: baidu-api-push
+  cancel-in-progress: false
+
+jobs:
+  push-to-baidu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Wait for Cloudflare Pages deploy
+        if: github.event_name == 'push'
+        run: sleep 90
+
+      - name: Scan sitemap, compare and push one by one
+        env:
+          SITE_URL: https://www.u4nk.com # 【上线前确认 2】必须与百度后台验证的域名完全一致（末尾不加斜杠）
+          SITEMAP_URL: https://blog.u4nk.top/sitemap.xml # 【上线前确认 3】你的 sitemap 地址
+          BAIDU_TOKEN: ${{ secrets.BAIDU_TOKEN }}
+          HISTORY_FILE: .github/baidu-pushed-urls.txt
+          MAX_PUSH_PER_RUN: 25 # 单次最多推 25 条，超出的等下次自动续推
+        run: |
+          set -euo pipefail
+
+          if [ -z "${BAIDU_TOKEN:-}" ]; then
+            echo "错误：未检测到 BAIDU_TOKEN，请在 Repository Secrets 中配置。"
+            exit 1
+          fi
+
+          # 临时文件统一放在 $RUNNER_TEMP，不污染仓库目录
+          SITEMAP_FILE="${RUNNER_TEMP}/sitemap.xml"
+          ALL_URLS="${RUNNER_TEMP}/all_urls.txt"
+          CLEAN_HISTORY="${RUNNER_TEMP}/clean_history.txt"
+          PENDING_URLS="${RUNNER_TEMP}/pending_urls.txt"
+
+          API_URL="http://data.zz.baidu.com/urls?site=${SITE_URL}&token=${BAIDU_TOKEN}"
+
+          # 1. 全览抓取 sitemap.xml
+          HTTP_CODE=$(curl -sSL --retry 2 --max-time 15 -o "$SITEMAP_FILE" -w "%{http_code}" "$SITEMAP_URL" || echo "000")
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "错误：抓取 sitemap.xml 失败，HTTP 状态码: $HTTP_CODE"
+            exit 1
+          fi
+
+          grep -oE '<loc>[^<]+' "$SITEMAP_FILE" \
+            | sed 's/<loc>//g; s/&amp;/\&/g; s/\r$//; s/^[[:space:]]*//; s/[[:space:]]*$//' \
+            | grep -v '^$' \
+            | awk '!seen[$0]++' > "$ALL_URLS" || true
+
+          if [ ! -s "$ALL_URLS" ]; then
+            echo "错误：sitemap.xml 中未提取到有效 URL。"
+            exit 1
+          fi
+
+          # 2. 对比历史记录，筛选未推送 URL（按单次上限截取）
+          mkdir -p "$(dirname "$HISTORY_FILE")"
+          touch "$HISTORY_FILE"
+          sed 's/\r$//; s/^[[:space:]]*//; s/[[:space:]]*$//' "$HISTORY_FILE" | grep -v '^$' > "$CLEAN_HISTORY" || true
+
+          if [ -s "$CLEAN_HISTORY" ]; then
+            grep -Fxvf "$CLEAN_HISTORY" "$ALL_URLS" | head -n "$MAX_PUSH_PER_RUN" > "$PENDING_URLS" || true
+          else
+            head -n "$MAX_PUSH_PER_RUN" "$ALL_URLS" > "$PENDING_URLS"
+          fi
+
+          if [ ! -s "$PENDING_URLS" ]; then
+            echo "完成：sitemap 中的所有 URL 均已推送并记录，无需推送。"
+            exit 0
+          fi
+
+          echo "本次待推送 $(wc -l < "$PENDING_URLS") 条链接，开始检查今日额度..."
+
+          # 3. 发送 '*' 探测今日剩余额度（不消耗额度）
+          CHECK_RES=$(curl -sS --retry 1 --max-time 10 -H 'Content-Type:text/plain' --data-binary '*' "$API_URL" || true)
+          echo "额度查询返回: $CHECK_RES"
+          REMAIN=$(echo "$CHECK_RES" | jq -r '.remain // empty' 2>/dev/null || true)
+
+          if ! [[ "$REMAIN" =~ ^[0-9]+$ ]]; then
+            echo "错误：无法获取有效剩余额度，请检查 BAIDU_TOKEN 或 SITE_URL。"
+            exit 1
+          fi
+          if [ "$REMAIN" -le 0 ]; then
+            echo "今日额度已用完 (remain=0)，停止推送，等待下次有额度时自动续推。"
+            exit 0
+          fi
+
+          # 4. 逐条推送：成功一条记录一条，额度耗尽或连续异常立即熔断
+          PUSHED_THIS_RUN=0
+          CONSECUTIVE_ERRORS=0
+          MAX_CONSECUTIVE_ERRORS=3
+
+          while IFS= read -r URL; do
+            [ -z "$URL" ] && continue
+
+            echo "正在推送: $URL"
+            PUSH_RES=$(curl -sS --retry 1 --max-time 10 -H 'Content-Type:text/plain' --data-binary "$URL" "$API_URL" || true)
+            echo "返回: $PUSH_RES"
+
+            # 无响应或返回非 JSON 对象（如 502/503 HTML、数组或纯字符串）均计入连续失败
+            if [ -z "$PUSH_RES" ] || ! echo "$PUSH_RES" | jq -e 'type == "object"' >/dev/null 2>&1; then
+              CONSECUTIVE_ERRORS=$((CONSECUTIVE_ERRORS + 1))
+              echo "接口无响应或返回非 JSON 对象（连续失败 $CONSECUTIVE_ERRORS/$MAX_CONSECUTIVE_ERRORS）"
+              if [ "$CONSECUTIVE_ERRORS" -ge "$MAX_CONSECUTIVE_ERRORS" ]; then
+                echo "连续异常，提前熔断退出。"
+                break
+              fi
+              continue
+            fi
+
+            SUCCESS=$(echo "$PUSH_RES" | jq -r '.success // "0"')
+            CUR_REMAIN=$(echo "$PUSH_RES" | jq -r '.remain // empty')
+            ERROR_CODE=$(echo "$PUSH_RES" | jq -r '.error // empty')
+            ERROR_MSG=$(echo "$PUSH_RES" | jq -r '.message // empty')
+
+            if [ "$SUCCESS" = "1" ]; then
+              echo "$URL" >> "$CLEAN_HISTORY"
+              PUSHED_THIS_RUN=$((PUSHED_THIS_RUN + 1))
+              CONSECUTIVE_ERRORS=0
+            elif [ -n "$ERROR_CODE" ]; then
+              echo "接口返回错误 ($ERROR_CODE: $ERROR_MSG)，停止本次推送。"
+              break
+            else
+              echo "跳过未成功链接（可能格式不合规或非本站）: $URL"
+              CONSECUTIVE_ERRORS=0
+            fi
+
+            if [[ "$CUR_REMAIN" =~ ^[0-9]+$ ]] && [ "$CUR_REMAIN" -le 0 ]; then
+              echo "今日额度已耗尽 (remain=0)，自动停止。"
+              break
+            fi
+
+            sleep 0.2
+          done < "$PENDING_URLS"
+
+          # 去重并写回仓库记录文件（即便中途熔断，已成功的记录也会保留）
+          if [ "$PUSHED_THIS_RUN" -gt 0 ]; then
+            sort -u "$CLEAN_HISTORY" > "$HISTORY_FILE"
+            echo "UPDATED=true" >> "$GITHUB_ENV"
+            echo "本次共成功推送并记录 $PUSHED_THIS_RUN 条链接。"
+          fi
+
+      - name: Commit pushed URLs history
+        if: env.UPDATED == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .github/baidu-pushed-urls.txt
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update baidu pushed urls [skip ci]"
+            git pull --rebase origin "${{ github.ref_name }}"
+            git push origin HEAD:"${{ github.ref_name }}"
+          fi
