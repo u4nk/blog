@@ -25,10 +25,9 @@ onMounted(() => {
         <h1 class="custom-404-title">啊咧，你访问的页面似乎不存在</h1>
 
         <div class="custom-404-image-wrap">
-          <!-- 把下面的链接替换为你在 R2 图床上的实际图片地址 -->
           <img
             class="custom-404-image"
-            src="https://res.u4nk.top/404.svg"
+            src="https://res.u4nk.top/404.png"
             alt="404 页面未找到"
           />
         </div>
@@ -41,6 +40,29 @@ onMounted(() => {
     </template>
   </Layout>
 </template>
+
+<style>
+#google_translate_element {
+  display: none;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 24px 0;
+  background-color: var(--vp-c-bg);
+}
+
+/* 防止翻译条与 VitePress 顶部固定导航栏重叠 */
+#google_translate_element + .Layout .VPNav {
+  position: sticky;
+  top: 0;
+}
+
+@media (min-width: 960px) {
+  #google_translate_element + .Layout .VPNavBar:not(.home) .content-body {
+    background-color: var(--vp-c-bg);
+  }
+}
+</style>
 
 <style scoped>
 .custom-404 {
