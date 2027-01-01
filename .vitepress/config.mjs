@@ -8,7 +8,6 @@ export default defineConfig({
   hostname: 'https://blog.u4nk.top'
 },
   head: [
-    <meta name="baidu-site-verification" content="codeva-h5RsgsseLQ" />
     ['link', { rel: 'icon', href: 'https://res.u4nk.top/h.png' }],
     [
       'script',
