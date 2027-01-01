@@ -9,6 +9,7 @@ export default defineConfig({
 },
   head: [
     ['link', { rel: 'icon', href: 'https://res.u4nk.top/h.png' }],
+    ['meta', { name: 'baidu-site-verification', content: 'codeva-h5RsgsseLQ' }],
     [
       'script',
       {},
