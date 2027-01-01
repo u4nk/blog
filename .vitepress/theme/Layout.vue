@@ -19,5 +19,99 @@ onMounted(() => {
     <template #doc-after>
       <Giscus v-if="frontmatter.layout !== 'page' && frontmatter.comment !== false" />
     </template>
+
+    <template #not-found>
+      <div class="custom-404">
+        <h1 class="custom-404-title">啊咧，你访问的页面似乎不存在</h1>
+
+        <div class="custom-404-image-wrap">
+          <!-- 把下面的链接替换为你在 R2 图床上的实际图片地址 -->
+          <img
+            class="custom-404-image"
+            src="https://res.u4nk.top/404.png"
+            alt="404 页面未找到"
+          />
+        </div>
+
+        <div class="custom-404-actions">
+          <a class="custom-404-btn primary" href="/">返回首页</a>
+          <a class="custom-404-btn" href="https://www.u4nk.top">前往全站地图</a>
+        </div>
+      </div>
+    </template>
   </Layout>
 </template>
+
+<style scoped>
+.custom-404 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px 96px;
+  text-align: center;
+}
+
+.custom-404-title {
+  margin: 0 0 24px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+  line-height: 1.4;
+}
+
+.custom-404-image-wrap {
+  max-width: 480px;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--vp-c-divider);
+  margin-bottom: 32px;
+}
+
+.custom-404-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+.custom-404-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+}
+
+.custom-404-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 24px;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px solid var(--vp-c-divider);
+  color: var(--vp-c-text-1);
+  background-color: var(--vp-c-bg-soft);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.custom-404-btn:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
+.custom-404-btn.primary {
+  background-color: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-1);
+  color: #ffffff;
+}
+
+.custom-404-btn.primary:hover {
+  background-color: var(--vp-c-brand-2);
+  border-color: var(--vp-c-brand-2);
+  color: #ffffff;
+}
+</style>
