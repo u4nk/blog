@@ -27,7 +27,7 @@ onMounted(() => {
         <div class="custom-404-image-wrap">
           <img
             class="custom-404-image"
-            src="https://res.u4nk.top/404.png"
+            src="https://res.u4nk.top/404.svg"
             alt="404 页面未找到"
           />
         </div>
