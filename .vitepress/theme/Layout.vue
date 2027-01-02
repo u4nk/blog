@@ -139,6 +139,27 @@ onMounted(() => {
     background-color: var(--vp-c-bg);
   }
 }
+  /* 萌ICP备案号：独立换行，字号略小于默认 14px 版权文字 */
+.VPFooter .moe-icp {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+  opacity: 0.85;
+}
+
+.VPFooter .moe-icp a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.VPFooter .moe-icp a:hover {
+  color: var(--vp-c-brand-1);
+  opacity: 1;
+  text-decoration: underline;
+}
 </style>
 
 <style scoped>
