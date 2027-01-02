@@ -1,6 +1,6 @@
 ---
 title: 为什么我推荐中国大陆用户使用泰国区 Google Play？
-date: 2027-01-02T09:16:00.000+07:00
+date: 2027-01-02T09:58:00.000+07:00
 category: Google Play攻略
 cover: https://res.u4nk.top/posts/2027/01/6ad584e7-f1a2-4d64-8d0d-534d5a37f2fa.svg
 comment: true
@@ -63,7 +63,7 @@ comment: true
 
 ### ​2. 巧用“删除旧付款资料”跳过一年冷却期：
 
-正常情况下，Google Play 换区后有 1 年的冷却限制，没法随意再改。如果账号受限于冷却期，可以先前往 Google Pay [payments.google.com ](payments.google.com)后台关闭/删除旧地区的付款资料，再重新创建泰国区资料（地址填一个真实的泰国地址即可），这样就能绕过冷却期直接完成切换。
+正常情况下，Google Play 换区后有 1 年的冷却限制，没法随意再改。如果账号受限于冷却期，可以先前往 Google Pay [payments.google.com ](https://payments.google.com)后台关闭/删除旧地区的付款资料，再重新创建泰国区资料（地址填一个真实的泰国地址即可），这样就能绕过冷却期直接完成切换。
 
 ### 3.​切记不要频繁操作，谨防风控：
 
